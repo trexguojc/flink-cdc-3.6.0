@@ -206,7 +206,7 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
     private void assignSplits() {
         final Iterator<Integer> awaitingReader = readersAwaitingSplit.iterator();
 
-        while (awaitingReader.hasNext()) {
+        while (awaitingReader.hasNext()) {//遍历每个嗷嗷待哺的reader,给他们分配任务(reader辛苦了)
             int nextAwaiting = awaitingReader.next();
             // if the reader that requested another split has failed in the meantime, remove
             // it from the list of waiting readers
@@ -214,7 +214,7 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
                 awaitingReader.remove();
                 continue;
             }
-
+            // 有界,没有更多的split分配了
             if (shouldCloseIdleReader(nextAwaiting)) {
                 // close idle readers when snapshot phase finished.
                 context.signalNoMoreSplits(nextAwaiting);
@@ -222,11 +222,11 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
                 LOG.info("Close idle reader of subtask {}", nextAwaiting);
                 continue;
             }
-
+            // 找分配好的 split(实现方式不同)
             Optional<MySqlSplit> split = splitAssigner.getNext();
             if (split.isPresent()) {
                 final MySqlSplit mySqlSplit = split.get();
-                context.assignSplit(mySqlSplit, nextAwaiting);
+                context.assignSplit(mySqlSplit, nextAwaiting);//flink 分配split给reader
                 if (mySqlSplit instanceof MySqlBinlogSplit) {
                     this.binlogSplitTaskId = nextAwaiting;
                 }

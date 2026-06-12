@@ -358,7 +358,7 @@ public class MySqlSnapshotSplitAssigner implements MySqlSplitAssigner {
 
     @Override
     public Optional<MySqlSplit> getNext() {
-        waitTableDiscoveryReady();
+        waitTableDiscoveryReady();//remainingTables remainingSplits alreadyProcessedTables 都是空的 等^_^
         synchronized (lock) {
             checkSplitterErrors();
             if (!remainingSplits.isEmpty()) {
@@ -372,7 +372,7 @@ public class MySqlSnapshotSplitAssigner implements MySqlSplitAssigner {
                         split.toMySqlSnapshotSplit(tableSchemas.get(split.getTableId())));
             } else if (!remainingTables.isEmpty()) {
                 try {
-                    // wait for the asynchronous split to complete
+                    // wait for the asynchronous split to complete 要等表切称split处理
                     lock.wait();
                 } catch (InterruptedException e) {
                     throw new FlinkRuntimeException(

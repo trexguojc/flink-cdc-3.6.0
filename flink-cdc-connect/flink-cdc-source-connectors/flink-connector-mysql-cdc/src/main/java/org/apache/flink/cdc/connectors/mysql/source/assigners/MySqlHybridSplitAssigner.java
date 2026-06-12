@@ -117,7 +117,7 @@ public class MySqlHybridSplitAssigner implements MySqlSplitAssigner {
                 return Optional.empty();
             } else if (AssignerStatus.isInitialAssigningFinished(
                     snapshotSplitAssigner.getAssignerStatus())) {
-                // we need to wait snapshot-assigner to be finished before
+                // we need to wait snapshot-assigner to be finished before 先确保snapshot的快照先执行完成
                 // assigning the binlog split. Otherwise, records emitted from binlog split
                 // might be out-of-order in terms of same primary key with snapshot splits.
                 isBinlogSplitAssigned = true;
