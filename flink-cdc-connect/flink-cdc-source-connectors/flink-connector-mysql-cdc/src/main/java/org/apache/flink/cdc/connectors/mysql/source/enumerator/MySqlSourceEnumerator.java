@@ -95,7 +95,7 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
         this.boundedness = boundedness;
         this.readersAwaitingSplit = new TreeSet<>();
     }
-
+    //
     @Override
     public void start() {
         splitAssigner.open();
@@ -106,7 +106,7 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
                 CHECK_EVENT_INTERVAL,
                 CHECK_EVENT_INTERVAL);
     }
-
+    // reader准备后向JM请求分配split,这里就是处理分配split的逻辑
     @Override
     public void handleSplitRequest(int subtaskId, @Nullable String requesterHostname) {
         if (!context.registeredReaders().containsKey(subtaskId)) {
@@ -117,7 +117,7 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
         readersAwaitingSplit.add(subtaskId);
         assignSplits();
     }
-
+    //task执行异常了,split重新加回到 splitAssigner 中
     @Override
     public void addSplitsBack(List<MySqlSplit> splits, int subtaskId) {
         LOG.debug("The enumerator adds splits back: {}", splits);
@@ -131,16 +131,16 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
             splitAssigner.addSplits(splits);
         }
     }
-
+    // reader 首次启动; reader 重启;增加并行度;JM重启;这几种情况会调用这个方法;
     @Override
     public void addReader(int subtaskId) {
         // send BinlogSplitUpdateRequestEvent to source reader after newly added table
-        // snapshot splits finished.
+        // snapshot splits finished. 只处理动态新增表这种情况,别的都是走默认
         if (isNewlyAddedAssigningSnapshotFinished(splitAssigner.getAssignerStatus())) {
             context.sendEventToSourceReader(subtaskId, new BinlogSplitUpdateRequestEvent());
         }
     }
-
+    //处理从task到JM的event
     @Override
     public void handleSourceEvent(int subtaskId, SourceEvent sourceEvent) {
         if (sourceEvent instanceof FinishedSnapshotSplitsReportEvent) {
@@ -182,12 +182,12 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
             binlogSplitTaskId = subtaskId;
         }
     }
-
+    //创建一个checkpoint
     @Override
     public PendingSplitsState snapshotState(long checkpointId) {
         return splitAssigner.snapshotState(checkpointId);
     }
-
+    //快照结束
     @Override
     public void notifyCheckpointComplete(long checkpointId) {
         splitAssigner.notifyCheckpointComplete(checkpointId);
@@ -267,13 +267,13 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
         // when the SourceEnumerator restores or the communication failed between
         // SourceEnumerator and SourceReader, it may missed some notification event.
         // tell all SourceReader(s) to report there finished but unacked splits.
-        if (splitAssigner.waitingForFinishedSplits()) {
+        if (splitAssigner.waitingForFinishedSplits()) {//snap的split都处理完成了,给task发送 FinishedSnapshotSplitsRequestEvent 事件
             for (int subtaskId : subtaskIds) {
                 context.sendEventToSourceReader(
                         subtaskId, new FinishedSnapshotSplitsRequestEvent());
             }
         }
-
+        //在binlog 状态下,新加的表直接就是走的binlogEvent
         requestBinlogSplitUpdateIfNeed();
     }
 

@@ -304,7 +304,7 @@ public class MySqlSourceReader<T>
             context.sendSplitRequest();
         }
     }
-
+    //处理从JM到task的event
     @Override
     public void handleSourceEvents(SourceEvent sourceEvent) {
         if (sourceEvent instanceof FinishedSnapshotSplitsAckEvent) {

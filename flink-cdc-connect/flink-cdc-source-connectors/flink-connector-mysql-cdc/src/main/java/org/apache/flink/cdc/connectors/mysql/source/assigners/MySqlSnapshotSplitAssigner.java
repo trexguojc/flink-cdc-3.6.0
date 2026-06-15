@@ -189,7 +189,7 @@ public class MySqlSnapshotSplitAssigner implements MySqlSplitAssigner {
         chunkSplitter.open();//初始化jdbc连接
         discoveryCaptureTables();// jdbc去查表(查符合最开始yaml配置文件规则的表),如果从 savepoint 中恢复,可能包含不存在的,重新扫一遍
         captureNewlyAddedTables();// 任务重启是否有加减表(批模式不适用)
-        startAsynchronouslySplit();// 表切块
+        startAsynchronouslySplit();// 表切块-只是切片
     }
 
     private void discoveryCaptureTables() {
