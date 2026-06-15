@@ -187,7 +187,7 @@ public class MySqlSourceEnumerator implements SplitEnumerator<MySqlSplit, Pendin
     public PendingSplitsState snapshotState(long checkpointId) {
         return splitAssigner.snapshotState(checkpointId);
     }
-    //快照结束
+    //快照结束，说明可以进行数据、切片等处理操作
     @Override
     public void notifyCheckpointComplete(long checkpointId) {
         splitAssigner.notifyCheckpointComplete(checkpointId);
