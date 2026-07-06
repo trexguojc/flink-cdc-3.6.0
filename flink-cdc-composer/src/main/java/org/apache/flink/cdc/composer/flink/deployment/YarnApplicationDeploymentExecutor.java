@@ -93,15 +93,15 @@ public class YarnApplicationDeploymentExecutor implements PipelineDeploymentExec
 
         flinkConfig.set(ApplicationConfiguration.APPLICATION_MAIN_CLASS, APPLICATION_MAIN_CLASS);
         final YarnClusterClientFactory yarnClusterClientFactory = new YarnClusterClientFactory();
-        final YarnClusterDescriptor descriptor =
+        final YarnClusterDescriptor descriptor =// 创建集群描述，封装了向RM申请资源
                 yarnClusterClientFactory.createClusterDescriptor(flinkConfig);
-        ClusterSpecification specification =
+        ClusterSpecification specification =// jm tm tm的slot数量 tm数量等
                 yarnClusterClientFactory.getClusterSpecification(flinkConfig);
-        ApplicationConfiguration applicationConfiguration =
+        ApplicationConfiguration applicationConfiguration = // 封装程序的参数 main方法等
                 ApplicationConfiguration.fromConfiguration(flinkConfig);
 
         ClusterClient<ApplicationId> client = null;
-        try {
+        try {// 向yarn 提交一个app 启动am 执行任务的main方法
             ClusterClientProvider<ApplicationId> clusterClientProvider =
                     descriptor.deployApplicationCluster(specification, applicationConfiguration);
             client = clusterClientProvider.getClusterClient();
