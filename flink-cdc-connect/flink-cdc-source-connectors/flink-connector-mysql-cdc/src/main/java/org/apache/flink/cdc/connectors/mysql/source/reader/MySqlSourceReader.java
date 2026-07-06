@@ -109,7 +109,7 @@ public class MySqlSourceReader<T>
             context.sendSplitRequest();
         }
     }
-
+    //数据分配给splitReader之前再走这里,这个为了保存状态
     @Override
     protected MySqlSplitState initializedState(MySqlSplit split) {
         recordEmitter.applySplit(split);
@@ -219,7 +219,7 @@ public class MySqlSourceReader<T>
 
     /**
      * Adds a list of splits for this reader to read.
-     *
+     *数据分配给splitReader之前先走这里
      * @param splits the splits to add.
      * @param checkTableChangeForBinlogSplit to check the captured table list change or not, it
      *     should be true for reader which is during restoration from a checkpoint or savepoint.
